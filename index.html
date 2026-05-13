@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ÍBV Fixtures</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:12px;
+    background:#0f172a;
+    color:white;
+    font-family:Arial,sans-serif;
+}
+
+.fixtures{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.fixture{
+    background:#111827;
+    border-radius:14px;
+    padding:16px;
+    border:1px solid #1e293b;
+}
+
+.date{
+    color:#93c5fd;
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.match{
+    font-size:18px;
+    font-weight:600;
+}
+
+.league{
+    margin-top:6px;
+    opacity:.7;
+    font-size:13px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="fixtures" id="fixtures">
+Loading fixtures...
+</div>
+
+<script>
+
+async function loadFixtures(){
+
+    try{
+
+        // Public RSS proxy for football data
+        const response = await fetch(
+            'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard'
+        );
+
+        const data = await response.json();
+
+        const events = data.events.slice(0,10);
+
+        const container = document.getElementById('fixtures');
+
+        container.innerHTML = '';
+
+        events.forEach(event => {
+
+            const gameDate = new Date(event.date);
+
+            const formattedDate =
+                gameDate.toLocaleString('en-GB',{
+                    weekday:'long',
+                    day:'numeric',
+                    month:'long',
+                    hour:'2-digit',
+                    minute:'2-digit',
+                    hour12:false
+                });
+
+            const home =
+                event.competitions[0].competitors[0].team.displayName;
+
+            const away =
+                event.competitions[0].competitors[1].team.displayName;
+
+            const div = document.createElement('div');
+
+            div.className = 'fixture';
+
+            div.innerHTML = `
+                <div class="date">${formattedDate}</div>
+                <div class="match">${home} vs ${away}</div>
+                <div class="league">Live Football Fixtures</div>
+            `;
+
+            container.appendChild(div);
+
+        });
+
+    }catch(error){
+
+        document.getElementById('fixtures').innerHTML =
+            'Unable to load fixtures';
+
+    }
+
+}
+
+loadFixtures();
+
+setInterval(loadFixtures,1800000);
+
+</script>
+
+</body>
+</html>
